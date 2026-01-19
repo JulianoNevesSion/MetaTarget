@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acompanhamento de Vendas</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --primary: #3b82f6;
+      --success: #22c55e;
+      --super: #f59e0b;
+      --danger: #ef4444;
+      --text: #f8fafc;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 10px;
+    }
+
+    .tracker-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 350px;
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+      border: 1px solid #334155;
+    }
+
+    .header { text-align: center; margin-bottom: 20px; }
+    .header h1 { font-size: 1.2rem; margin: 0; color: var(--primary); text-transform: uppercase; letter-spacing: 1px; }
+
+    .stat-main { text-align: center; margin-bottom: 20px; }
+    .current-value { font-size: 2.2rem; font-weight: 800; display: block; margin-bottom: 5px; }
+    .label { font-size: 0.8rem; color: #94a3b8; text-transform: uppercase; }
+
+    .progress-container {
+      background: #334155;
+      height: 12px;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 15px 0 5px 0;
+      position: relative;
+    }
+
+    #progressBar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      transition: width 0.5s ease-in-out;
+    }
+
+    .perc-texto { text-align: center; font-size: 0.75rem; color: var(--success); font-weight: bold; margin-bottom: 15px; }
+
+    .goals-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .goal-item {
+      background: #0f172a;
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+      border: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .goal-item span { display: block; font-size: 0.65rem; color: #94a3b8; text-transform: uppercase; }
+    .goal-item strong { font-size: 0.85rem; }
+    .falta-txt { font-size: 0.7rem; color: var(--danger); font-weight: bold; }
+    .batida-txt { font-size: 0.7rem; color: var(--success); font-weight: bold; }
+
+    .controls { display: flex; flex-direction: column; gap: 10px; }
+    input {
+      background: #0f172a;
+      border: 1px solid #334155;
+      padding: 12px;
+      border-radius: 10px;
+      color: white;
+      text-align: center;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .btn-add {
+      background: var(--success);
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-add:active { transform: scale(0.95); }
+
+    .history {
+      margin-top: 20px;
+      max-height: 150px;
+      overflow-y: auto;
+      border-top: 1px solid #334155;
+      padding-top: 10px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      padding: 8px 0;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .history-info { display: flex; flex-direction: column; }
+    .history-date { font-size: 0.65rem; color: #94a3b8; }
+
+    .btn-delete {
+      background: none;
+      border: none;
+      color: var(--danger);
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 0 5px;
+      opacity: 0.6;
+      transition: 0.2s;
+    }
+    .btn-delete:hover { opacity: 1; }
+
+    .btn-settings {
+      background: none;
+      border: none;
+      color: #64748b;
+      font-size: 0.7rem;
+      cursor: pointer;
+      margin-top: 10px;
+      text-decoration: underline;
+    }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+  </style>
+</head>
+<body>
+
+<div class="tracker-card">
+  <div class="header">
+    <h1>Controle de Vendas</h1>
+  </div>
+
+  <div class="stat-main">
+    <span id="txtAtual" class="current-value">R$ 0,00</span>
+    <span class="label">Total Acumulado</span>
+  </div>
+
+  <div class="progress-container">
+    <div id="progressBar"></div>
+  </div>
+  <div id="txtPorcentagem" class="perc-texto">0% Concluído</div>
+
+  <div class="goals-grid">
+    <div class="goal-item">
+      <span>Meta Mensal</span>
+      <strong id="txtMeta">R$ 0,00</strong>
+      <div id="faltaMeta" class="falta-txt"></div>
+    </div>
+    <div class="goal-item" style="border-color: var(--super)">
+      <span>Super Meta</span>
+      <strong id="txtSuper">R$ 0,00</strong>
+      <div id="faltaSuper" class="falta-txt"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <input type="number" id="valVenda" placeholder="Valor da Venda (R$)" inputmode="decimal">
+    <button class="btn-add" onclick="registrarVenda()">LANÇAR VENDA</button>
+  </div>
+
+  <div id="historyList" class="history"></div>
+
+  <button class="btn-settings" onclick="configurarMetas()">Ajustar Metas</button>
+</div>
+
+<script>
+  let dados = JSON.parse(localStorage.getItem('sionTracker')) || {
+    atual: 0,
+    meta: 500000,
+    superMeta: 800000,
+    historico: []
+  };
+
+  function f(v) { return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+
+  function atualizarUI() {
+    document.getElementById('txtAtual').innerText = f(dados.atual);
+    document.getElementById('txtMeta').innerText = f(dados.meta);
+    document.getElementById('txtSuper').innerText = f(dados.superMeta);
+
+    const percSuper = Math.min((dados.atual / dados.superMeta) * 100, 100);
+    document.getElementById('txtPorcentagem').innerText = percSuper.toFixed(1) + "% da Super Meta";
+    
+    const faltaM = dados.meta - dados.atual;
+    const elFaltaM = document.getElementById('faltaMeta');
+    if(faltaM > 0) {
+        elFaltaM.innerText = "Falta " + f(faltaM);
+        elFaltaM.className = "falta-txt";
+    } else {
+        elFaltaM.innerText = "META BATIDA!";
+        elFaltaM.className = "batida-txt";
+    }
+
+    const faltaSM = dados.superMeta - dados.atual;
+    const elFaltaSM = document.getElementById('faltaSuper');
+    if(faltaSM > 0) {
+        elFaltaSM.innerText = "Falta " + f(faltaSM);
+        elFaltaSM.className = "falta-txt";
+    } else {
+        elFaltaSM.innerText = "SUPERADA!";
+        elFaltaSM.className = "batida-txt";
+    }
+
+    const bar = document.getElementById('progressBar');
+    bar.style.width = percSuper + "%";
+
+    if (dados.atual >= dados.superMeta) bar.style.background = "var(--super)";
+    else if (dados.atual >= dados.meta) bar.style.background = "var(--success)";
+    else bar.style.background = "var(--primary)";
+
+    const list = document.getElementById('historyList');
+    // Invertemos o array apenas na exibição para manter o índice correto na exclusão
+    const histInvertido = [...dados.historico].reverse();
+    
+    list.innerHTML = histInvertido.map((h, idx) => {
+      // O índice real no array original 'dados.historico'
+      const realIdx = dados.historico.length - 1 - idx;
+      return `
+        <div class="history-item">
+          <div class="history-info">
+            <strong>+ ${f(h.valor)}</strong>
+            <span class="history-date">${h.data} às ${h.hora}</span>
+          </div>
+          <button class="btn-delete" onclick="removerVenda(${realIdx})" title="Excluir Venda">🗑️</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function registrarVenda() {
+    const val = parseFloat(document.getElementById('valVenda').value);
+    if (!val || val <= 0) return;
+
+    const agora = new Date();
+    dados.atual += val;
+    dados.historico.push({
+      valor: val,
+      data: agora.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'}),
+      hora: agora.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})
+    });
+
+    if (dados.historico.length > 50) dados.historico.shift();
+    localStorage.setItem('sionTracker', JSON.stringify(dados));
+    document.getElementById('valVenda').value = '';
+    atualizarUI();
+  }
+
+  function removerVenda(index) {
+    if(confirm("Deseja remover este registro de venda? O valor será subtraído do total.")) {
+        const valorRemovido = dados.historico[index].valor;
+        dados.atual -= valorRemovido;
+        dados.historico.splice(index, 1);
+        
+        localStorage.setItem('sionTracker', JSON.stringify(dados));
+        atualizarUI();
+    }
+  }
+
+  function configurarMetas() {
+    let pMeta = prompt("Meta Mensal (R$):", dados.meta);
+    let pSuper = prompt("Super Meta (R$):", dados.superMeta);
+
+    if (pMeta !== null) {
+      let nMeta = parseFloat(pMeta.replace(',', '.'));
+      if (!isNaN(nMeta)) dados.meta = nMeta;
+    }
+    if (pSuper !== null) {
+      let nSuper = parseFloat(pSuper.replace(',', '.'));
+      if (!isNaN(nSuper)) dados.superMeta = nSuper;
+    }
+
+    if (pMeta !== null || pSuper !== null) {
+      localStorage.setItem('sionTracker', JSON.stringify(dados));
+      atualizarUI();
+    }
+  }
+
+  atualizarUI();
+</script>
+</body>
+</html>
